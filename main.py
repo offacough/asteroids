@@ -6,6 +6,7 @@ from player import Player
 from asteroidfield import AsteroidField
 from asteroid import Asteroid
 from circleshape import CircleShape
+from shot import Shot
 
 def main():
 
@@ -16,6 +17,8 @@ def main():
     updatable = pygame.sprite.Group()
     drawable = pygame.sprite.Group()
     asteroids = pygame.sprite.Group()
+    shots = pygame.sprite.Group()
+    Shot.containers = (drawable, updatable, shots)
     Asteroid.containers = (asteroids, updatable, drawable)
     AsteroidField.containers = (updatable,)
     asteroidfield = AsteroidField() 
@@ -40,8 +43,14 @@ def main():
         updatable.update(dt)
         for asteroid in asteroids:
             if asteroid.collides_with(player):
+                print(f"Player hit! Asteroid pos: {asteroid.position}, Player pos: {player.position}")
                 log_event("player_hit")
                 sys.exit()
+            for shot in shots:
+                if asteroid.collides_with(shot):
+                    log_event("asteroid_shot")
+                    asteroid.kill()
+                    shot.kill()
         for obj in drawable:
             obj.draw(screen)
 
